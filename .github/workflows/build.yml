@@ -1,0 +1,45 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev libtinfo6
+
+      - name: Install Buildozer and Cython
+        run: |
+          pip install buildozer cython==0.29.36
+          python3 -c '
+          import buildozer.targets.android as a
+          p = a.__file__
+          txt = open(p).read()
+          old = "if not line.strip().startswith(\x27build-tools;\x27):"
+          new = "if not line.strip().startswith(\x27build-tools;\x27) or \x27-rc\x27 in line:"
+          open(p, "w").write(txt.replace(old, new))
+          '
+
+      - name: Build APK with Buildozer
+        run: yes | buildozer -v android debug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: bin/*.apk
