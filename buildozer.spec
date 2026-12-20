@@ -9,6 +9,9 @@ requirements = python3,kivy
 orientation = portrait
 fullscreen = 0
 android.archs = arm64-v8a
+android.ndk = 27c
+android.api = 34
+android.minapi = 24
 android.allow_backup = True
 android.accept_sdk_license = True
 
